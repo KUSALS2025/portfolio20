@@ -12,17 +12,21 @@ export function Contact() {
         e.preventDefault();
         setIsSubmitting(true);
 
-        const formData = new FormData();
-        formData.append("access_key", "430056e6-39e3-4ad5-8e1b-6ac054471dad");
-        formData.append("name", formState.name);
-        formData.append("email", formState.email);
-        formData.append("message", formState.message);
-        formData.append("from_name", "Portfolio Contact Form");
-
         try {
             const response = await fetch("https://api.web3forms.com/submit", {
                 method: "POST",
-                body: formData
+                headers: {
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify({
+                    access_key: "430056e6-39e3-4ad5-8e1b-6ac054471dad",
+                    name: formState.name,
+                    email: formState.email,
+                    message: formState.message,
+                    subject: `New Message from ${formState.name} (Portfolio)`,
+                    from_name: "Kusal Portfolio",
+                }),
             });
 
             const data = await response.json();
@@ -32,7 +36,7 @@ export function Contact() {
                 setFormState({ name: "", email: "", message: "" });
             } else {
                 console.error("Web3Forms Error:", data);
-                alert(`Error: ${data.message || "Something went wrong. Please try again later."}`);
+                alert(`Error: ${data.message || "Failed to send message."}`);
             }
         } catch (error) {
             console.error("Network Error:", error);
