@@ -8,15 +8,37 @@ export function Contact() {
     const [formState, setFormState] = useState({ name: "", email: "", message: "" });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
-        // Simulate submission
-        setTimeout(() => {
+
+        const formData = new FormData();
+        formData.append("access_key", "430056e6-39e3-4ad5-8e1b-6ac054471dad");
+        formData.append("name", formState.name);
+        formData.append("email", formState.email);
+        formData.append("message", formState.message);
+        formData.append("from_name", "Portfolio Contact Form");
+
+        try {
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                alert("Message sent successfully! I'll get back to you soon.");
+                setFormState({ name: "", email: "", message: "" });
+            } else {
+                alert("Something went wrong. Please try again later.");
+            }
+        } catch (error) {
+            console.error("Error submitting form:", error);
+            alert("An error occurred while sending the message.");
+        } finally {
             setIsSubmitting(false);
-            alert("Message sent! (Simulation)");
-            setFormState({ name: "", email: "", message: "" });
-        }, 1500);
+        }
     };
 
     return (
