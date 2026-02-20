@@ -31,11 +31,12 @@ export function Contact() {
                 alert("Message sent successfully! I'll get back to you soon.");
                 setFormState({ name: "", email: "", message: "" });
             } else {
-                alert("Something went wrong. Please try again later.");
+                console.error("Web3Forms Error:", data);
+                alert(`Error: ${data.message || "Something went wrong. Please try again later."}`);
             }
         } catch (error) {
-            console.error("Error submitting form:", error);
-            alert("An error occurred while sending the message.");
+            console.error("Network Error:", error);
+            alert("Network error: Please check your internet connection.");
         } finally {
             setIsSubmitting(false);
         }
