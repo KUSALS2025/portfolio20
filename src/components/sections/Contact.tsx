@@ -8,25 +8,17 @@ export function Contact() {
     const [formState, setFormState] = useState({ name: "", email: "", message: "" });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsSubmitting(true);
+
+        const formData = new FormData(e.currentTarget);
+        formData.append("access_key", "430056e6-39e3-4ad5-8e1b-6ac054471dad");
 
         try {
             const response = await fetch("https://api.web3forms.com/submit", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                },
-                body: JSON.stringify({
-                    access_key: "430056e6-39e3-4ad5-8e1b-6ac054471dad",
-                    name: formState.name,
-                    email: formState.email,
-                    message: formState.message,
-                    subject: `New Message from ${formState.name} (Portfolio)`,
-                    from_name: "Kusal Portfolio",
-                }),
+                body: formData
             });
 
             const data = await response.json();
@@ -118,6 +110,7 @@ export function Contact() {
                                     <label className="text-sm font-semibold ml-1">Name</label>
                                     <input
                                         type="text"
+                                        name="name"
                                         required
                                         value={formState.name}
                                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
@@ -129,6 +122,7 @@ export function Contact() {
                                     <label className="text-sm font-semibold ml-1">Email</label>
                                     <input
                                         type="email"
+                                        name="email"
                                         required
                                         value={formState.email}
                                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
@@ -141,6 +135,7 @@ export function Contact() {
                             <div className="space-y-2">
                                 <label className="text-sm font-semibold ml-1">Message</label>
                                 <textarea
+                                    name="message"
                                     required
                                     value={formState.message}
                                     onChange={(e) => setFormState({ ...formState, message: e.target.value })}
