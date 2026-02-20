@@ -13,7 +13,11 @@ export function Contact() {
         setIsSubmitting(true);
 
         const formData = new FormData(e.currentTarget);
+
+        // Ensure access key is present
         formData.append("access_key", "430056e6-39e3-4ad5-8e1b-6ac054471dad");
+        formData.append("subject", `New Portfolio Message from ${formState.name}`);
+        formData.append("from_name", "Kusal Portfolio");
 
         try {
             const response = await fetch("https://api.web3forms.com/submit", {
@@ -24,15 +28,16 @@ export function Contact() {
             const data = await response.json();
 
             if (data.success) {
-                alert("Message sent successfully! I'll get back to you soon.");
+                alert("Message Sent! Please check your email for a confirmation if this is the first time.");
                 setFormState({ name: "", email: "", message: "" });
             } else {
-                console.error("Web3Forms Error:", data);
-                alert(`Error: ${data.message || "Failed to send message."}`);
+                console.error("Web3Forms Response:", data);
+                // If it's a verification issue, the data.message will say so
+                alert(`Form Status: ${data.message || "Something went wrong."}`);
             }
         } catch (error) {
-            console.error("Network Error:", error);
-            alert("Network error: Please check your internet connection.");
+            console.error("Submission Error:", error);
+            alert("Network Error: Could not reach the email server. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -105,6 +110,9 @@ export function Contact() {
                         className="glass-panel p-8 rounded-2xl border border-[var(--border)]"
                     >
                         <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Honeypot Spam Protection */}
+                            <input type="checkbox" name="botcheck" className="hidden" style={{ display: "none" }} />
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <label className="text-sm font-semibold ml-1">Name</label>
